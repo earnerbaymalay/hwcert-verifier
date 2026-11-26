@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="HWCert - Hardware Certificate Verifier">
+  <title>HWCert Verifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --void: #000000;
+      --void-elevated: #0a0a0a;
+      --void-card: #111111;
+      --void-border: #1a1a1a;
+      --fg: #fafafa;
+      --fg-muted: #a3a3a3;
+      --fg-subtle: #525252;
+      --accent: #d4a843;
+      --accent-glow: rgba(212, 168, 67, 0.15);
+      --accent-strong: #e8c56d;
+      --success: #22c55e;
+      --error: #dc2626;
+      --radius: 0;
+      --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Geist Mono", "JetBrains Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    @media (prefers-color-scheme: light) {
+      :root {
+        --void: #ffffff;
+        --void-elevated: #f5f5f5;
+        --void-card: #ffffff;
+        --void-border: #e5e5e5;
+        --fg: #171717;
+        --fg-muted: #525252;
+        --fg-subtle: #a3a3a3;
+        --accent: #b8860b;
+        --accent-glow: rgba(184, 134, 11, 0.15);
+        --accent-strong: #daa520;
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+    
+    body {
+      font-family: var(--font-sans);
+      background: var(--void);
+      color: var(--fg);
+      line-height: 1.6;
+      min-height: 100vh;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+    
+    .skip-link {
+      position: absolute; top: -100%; left: 24px;
+      background: var(--accent); color: var(--void);
+      padding: 12px 24px; font-weight: 600; z-index: 1000;
+      text-decoration: none; border-radius: 0;
+    }
+    .skip-link:focus { top: 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--void-border);
+      padding: 16px 0;
+    }
+    @media (prefers-color-scheme: light) {
+      header { background: rgba(255, 255, 255, 0.95); }
+    }
+
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    
+    .logo {
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      text-decoration: none;
+    }
+
+    main { padding: 60px 0 80px; }
+
+    .verifier-card {
+      background: var(--void-card);
+      border: 1px solid var(--void-border);
+      padding: 40px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .card-subtitle {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-muted);
+      margin-bottom: 32px;
+    }
+
+    .input-group { margin-bottom: 24px; }
+    .input-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fg-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .input-field {
+      width: 100%;
+      background: var(--void);
+      border: 1px solid var(--void-border);
+      color: var(--fg);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    .input-field:focus { outline: none; border-color: var(--accent); }
+    .input-field.error { border-color: var(--error); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--void-border);
+      background: var(--void-card);
+      color: var(--fg);
+      cursor: pointer;
+      transition: all var(--transition);
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+    .btn.primary { border-color: var(--accent); color: var(--void); background: var(--accent); }
+    .btn.primary:hover { background: var(--accent-strong); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .result-card {
+      background: var(--void-elevated);
+      border: 1px solid var(--void-border);
+      padding: 24px;
+      margin-top: 24px;
+    }
+    .result-card.valid { border-color: var(--success); }
+    .result-card.invalid { border-color: var(--error); }
+
+    .result-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .result-icon { font-size: 24px; }
+    .result-title { font-family: var(--font-sans); font-weight: 600; font-size: 16px; }
+    .result-title.valid { color: var(--success); }
+    .result-title.invalid { color: var(--error); }
+
+    .result-detail { font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted); line-height: 1.8; }
+    .result-detail strong { color: var(--fg); }
+
+    .drag-drop {
+      border: 2px dashed var(--void-border);
+      border-radius: 0;
+      padding: 40px;
+      text-align: center;
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .drag-drop:hover, .drag-drop.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .drag-drop-icon { font-size: 32px; margin-bottom: 12px; }
+    .drag-drop-text { font-family: var(--font-mono); font-size: 13px; color: var(--fg-muted); }
+
+    .hidden { display: none !important; }
+
+    footer { padding: 40px 0; text-align: center; color: var(--fg-subtle); font-family: var(--font-mono); font-size: 12px; border-top: 1px solid var(--void-border); }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  
+  <header role="banner">
+    <div class="container header-inner">
+      <a href="#" class="logo" aria-label="HWCert Verifier — Home">HWCert Verifier</a>
+    </div>
+  </header>
+
+  <main id="main" role="main">
+    <div class="container">
+      <!-- Certificate Verification -->
+      <section class="verifier-card" aria-labelledby="verify-title">
+        <h2 id="verify-title" class="card-title">Verify Certificate</h2>
+        <p class="card-subtitle">Upload a HWCert certificate file or paste JSON to verify its signature</p>
+
+        <div class="drag-drop" id="drop-zone" tabindex="0" role="button" aria-label="Drop zone for certificate file">
+          <div class="drag-drop-icon">📄</div>
+          <p class="drag-drop-text">Drag & drop certificate.json here, or click to browse</p>
+          <input type="file" id="file-input" accept=".json" class="hidden" aria-label="Select certificate file">
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="cert-json">Or paste certificate JSON:</label>
+          <textarea id="cert-json" class="input-field" rows="8" placeholder='{"id":"...","cert_type":"hardware","subject":"...","issuer":"HWCert","issued_at":"...","public_key":"...","signature":"...","payload":{},"qr_code":"..."}'></textarea>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="pubkey">Public Key (hex):</label>
+          <input type="text" id="pubkey" class="input-field" placeholder="d4a843b2c1e5f678901234567890abcdef1234567890abcdef1234567890abcd">
+        </div>
+
+        <button class="btn primary" id="verify-btn" style="width: 100%;" disabled>
+          <span id="verify-btn-text">Verify Certificate</span>
+          <span id="verify-spinner" class="hidden">⟳</span>
+        </button>
+
+        <div id="result-container" class="hidden"></div>
+      </section>
+
+      <!-- Signature Verification -->
+      <section class="verifier-card" aria-labelledby="sign-title">
+        <h2 id="sign-title" class="card-title">Verify Signature</h2>
+        <p class="card-subtitle">Verify a detached Ed25519 signature against data and public key</p>
+
+        <div class="input-group">
+          <label class="input-label" for="sig-data">Data (UTF-8 string):</label>
+          <textarea id="sig-data" class="input-field" rows="4" placeholder="Enter the data that was signed"></textarea>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="sig-hex">Signature (hex):</label>
+          <input type="text" id="sig-hex" class="input-field" placeholder="64-byte signature in hex">
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="sig-pubkey">Public Key (hex):</label>
+          <input type="text" id="sig-pubkey" class="input-field" placeholder="32-byte public key in hex">
+        </div>
+
+        <button class="btn primary" id="verify-sig-btn" style="width: 100%;">
+          Verify Signature
+        </button>
+
+        <div id="sig-result-container" class="hidden"></div>
+      </section>
+
+      <!-- Certificate Generation Info -->
+      <section class="verifier-card" aria-labelledby="gen-title">
+        <h2 id="gen-title" class="card-title">Generate Certificate</h2>
+        <p class="card-subtitle">Certificates are generated via the <code>diagbox</code> CLI or <code>hwcert-tauri</code> desktop app</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 24px;">
+          <div style="background: var(--void-elevated); border: 1px solid var(--void-border); padding: 20px;">
+            <h3 style="font-family: var(--font-sans); font-weight: 600; font-size: 14px; margin-bottom: 8px;">CLI Usage</h3>
+            <pre style="font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted); overflow-x: auto;"><code>diagbox cert --type hardware --input data.json --key key.pk8 --output cert.json</code></pre>
+          </div>
+          <div style="background: var(--void-elevated); border: 1px solid var(--void-border); padding: 20px;">
+            <h3 style="font-family: var(--font-sans); font-weight: 600; font-size: 14px; margin-bottom: 8px;">Tauri App</h3>
+            <p style="font-size: 13px; color: var(--fg-muted);">Use the Cert tab in the HWCert desktop app to generate and verify certificates with a GUI.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <p>HWCert Verifier — Part of the <a href="https://github.com/earnerbaymalay/hwcert">HWCert</a> project</p>
+      <p style="margin-top: 8px; font-size: 11px;">
+        Built with <span style="color: var(--accent);">Nocta</span> aesthetic · Fonts: Geist / Geist Mono · 
+        Accent: <code style="color: var(--accent);">#d4a843</code> · Dark-only, always
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Ed25519 verification using noble-ed25519
+    async function loadNoble() {
+      if (window.nobleEd25519) return;
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/@noble/ed25519@2.1.0/+esm';
+      script.type = 'module';
+      document.head.appendChild(script);
+      await new Promise(r => setTimeout(r, 500));
+    }
+
+    // File drop handling
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const certJson = document.getElementById('cert-json');
+    const pubkeyInput = document.getElementById('pubkey');
+    const verifyBtn = document.getElementById('verify-btn');
+    const verifyBtnText = document.getElementById('verify-btn-text');
+    const verifySpinner = document.getElementById('verify-spinner');
+    const resultContainer = document.getElementById('result-container');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(event => {
+      dropZone.addEventListener(event, e => { e.preventDefault(); e.stopPropagation(); });
+    });
+    ['dragenter', 'dragover'].forEach(event => {
+      dropZone.addEventListener(event, () => dropZone.classList.add('active'));
+    });
+    ['dragleave', 'drop'].forEach(event => {
+      dropZone.addEventListener(event, () => dropZone.classList.remove('active'));
+    });
+    dropZone.addEventListener('drop', e => {
+      const file = e.dataTransfer.files[0];
+      if (file && file.type === 'application/json') {
+        file.text().then(text => {
+          certJson.value = text;
+          updateVerifyButton();
+        });
+      }
+    });
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) {
+        file.text().then(text => {
+          certJson.value = text;
+          updateVerifyButton();
+        });
+      }
+    });
+
+    certJson.addEventListener('input', updateVerifyButton);
+    pubkeyInput.addEventListener('input', updateVerifyButton);
+
+    function updateVerifyButton() {
+      const hasCert = certJson.value.trim().length > 0;
+      const hasPubkey = pubkeyInput.value.trim().length > 0;
+      verifyBtn.disabled = !(hasCert && hasPubkey);
+    }
+
+    async function verifyCertificate(certJson, pubkeyHex) {
+      try {
+        const cert = JSON.parse(certJson);
+        const publicKey = new Uint8Array(Buffer.from(pubkeyHex, 'hex'));
+        const signature = new Uint8Array(Buffer.from(cert.signature, 'hex'));
+        
+        // Reconstruct payload
+        const { signature: _, qr_code: _, pdf_data: _, ...payload } = cert;
+        const payloadBytes = new TextEncoder().encode(JSON.stringify(payload));
+        
+        // Verify using noble-ed25519
+        const { verify } = await import('https://cdn.jsdelivr.net/npm/@noble/ed25519@2.1.0/+esm');
+        const valid = await verify(signature, payloadBytes, publicKey);
+        
+        return { valid, cert };
+      } catch (e) {
+        return { valid: false, error: e.message };
+      }
+    }
+
+    verifyBtn.addEventListener('click', async () => {
+      const certJson = document.getElementById('cert-json').value.trim();
+      const pubkeyHex = document.getElementById('pubkey').value.trim();
+      
+      if (!certJson || !pubkeyHex) return;
+      
+      verifyBtn.disabled = true;
+      verifyBtnText.textContent = 'Verifying...';
+      verifySpinner.classList.remove('hidden');
+      resultContainer.classList.add('hidden');
+
+      const result = await verifyCertificate(certJson, pubkeyHex);
+      
+      verifyBtn.disabled = false;
+      verifyBtnText.textContent = 'Verify Certificate';
+      verifySpinner.classList.add('hidden');
+
+      if (result.error) {
+        showResult(resultContainer, 'error', 'Verification Error', result.error);
+      } else if (result.valid) {
+        showResult(resultContainer, 'valid', '✓ Certificate Valid', 
+          `Certificate ID: ${result.cert.id}<br>
+          Type: ${result.cert.cert_type}<br>
+          Subject: ${result.cert.subject}<br>
+          Issuer: ${result.cert.issuer}<br>
+          Issued: ${new Date(result.cert.issued_at).toLocaleString()}<br>
+          Public Key: ${result.cert.public_key.substring(0, 16)}...`);
+      } else {
+        showResult(resultContainer, 'invalid', '✗ Certificate Invalid', 'Signature verification failed');
+      }
+      resultContainer.classList.remove('hidden');
+    });
+
+    function showResult(container, type, title, details) {
+      container.className = `result-card ${type}`;
+      container.innerHTML = `
+        <div class="result-header">
+          <span class="result-icon">${type === 'valid' ? '✓' : '✗'}</span>
+          <span class="result-title ${type}">${title}</span>
+        </div>
+        <div class="result-detail">${details}</div>
+      `;
+    }
+
+    // Signature verification
+    const verifySigBtn = document.getElementById('verify-sig-btn');
+    const sigResultContainer = document.getElementById('sig-result-container');
+
+    verifySigBtn.addEventListener('click', async () => {
+      const data = document.getElementById('sig-data').value;
+      const sigHex = document.getElementById('sig-hex').value.trim();
+      const pubkeyHex = document.getElementById('sig-pubkey').value.trim();
+
+      if (!data || !sigHex || !pubkeyHex) return;
+
+      verifySigBtn.disabled = true;
+      verifySigBtn.textContent = 'Verifying...';
+
+      try {
+        const publicKey = new Uint8Array(Buffer.from(pubkeyHex, 'hex'));
+        const signature = new Uint8Array(Buffer.from(sigHex, 'hex'));
+        const dataBytes = new TextEncoder().encode(data);
+
+        const { verify } = await import('https://cdn.jsdelivr.net/npm/@noble/ed25519@2.1.0/+esm');
+        const valid = await verify(signature, dataBytes, publicKey);
+
+        if (valid) {
+          showResult(sigResultContainer, 'valid', '✓ Signature Valid', 'The signature is valid for the given data and public key.');
+        } else {
+          showResult(sigResultContainer, 'invalid', '✗ Signature Invalid', 'The signature does not match the data and public key.');
+        }
+      } catch (e) {
+        showResult(sigResultContainer, 'invalid', 'Error', e.message);
+      }
+
+      verifySigBtn.disabled = false;
+      verifySigBtn.textContent = 'Verify Signature';
+      sigResultContainer.classList.remove('hidden');
+    });
+
+    // Buffer polyfill
+    if (typeof Buffer === 'undefined') {
+      window.Buffer = {
+        from: (str, encoding) => {
+          if (encoding === 'hex') {
+            const bytes = new Uint8Array(str.length / 2);
+            for (let i = 0; i < str.length; i += 2) {
+              bytes[i / 2] = parseInt(str.substr(i, 2), 16);
+            }
+            return bytes;
+          }
+          return new TextEncoder().encode(str);
+        }
+      };
+    }
+
+    loadNoble();
+  </script>
+</body>
+</html>
