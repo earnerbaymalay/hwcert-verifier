@@ -36,10 +36,7 @@ node scripts/test-verifier.mjs
 
 ## License
 
-MIT OR Apache-2.0
+Licensed under the [Apache License 2.0](LICENSE). You may use, modify and redistribute this project, including commercially, provided you keep the copyright notice and the [NOTICE](NOTICE) file, credit the original project and author (earnerbaymalay), and state any changes you made. The name "HWCert Verifier" and related branding are not licensed for use as the name of a derivative product.
 
----
+If you build on HWCert Verifier, please link to https://github.com/earnerbaymalay/hwcert-verifier in your README or credits screen.
 
-<div align="center">
-  <sub>CyberSecure · Nocta (`#d4a843` / `#569cd6`) · Deployed via GitHub Pages</sub>
-</div>
