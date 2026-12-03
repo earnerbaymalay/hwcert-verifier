@@ -7,7 +7,36 @@ import verifier from '../verifier.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 
+function parseCliArgs(argv) {
+  const opts = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--cert' && argv[i + 1]) {
+      opts.cert = argv[++i];
+    } else if (argv[i] === '--pub' && argv[i + 1]) {
+      opts.pub = argv[++i];
+    }
+  }
+  return opts;
+}
+
+async function runCustomCertCheck(certFile, pubFile) {
+  const rawCert = fs.readFileSync(certFile, 'utf8');
+  const pubHex = pubFile ? fs.readFileSync(pubFile, 'utf8').trim() : '';
+  const res = await verifier.verifyCertificateJson(rawCert, pubHex);
+  assert.equal(res.valid, true, `Certificate ${certFile} failed verification: ${res.error || 'invalid signature'}`);
+  if (pubHex) {
+    assert.equal(res.pubkeyMatchesEmbedded, true, 'Provided public key does not match embedded certificate key');
+  }
+  console.log(`[OK] Verified ${certFile} (${res.formattedType}) cleanly.`);
+}
+
 async function run() {
+  const opts = parseCliArgs(process.argv.slice(2));
+  if (opts.cert) {
+    await runCustomCertCheck(opts.cert, opts.pub);
+    return;
+  }
+
   const certPath = path.join(repoRoot, 'examples', 'sample-hardware-cert.json');
   const pubPath = path.join(repoRoot, 'examples', 'sample-hardware-cert.pub');
 

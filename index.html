@@ -608,6 +608,10 @@ diagbox verify -i cert.json -p tech.key.pub</code></pre>
         }
         sigResultContainer.classList.remove('hidden');
       });
+
+      if (new URLSearchParams(window.location.search).get('demo') === '1') {
+        loadSampleBtn.click();
+      }
     })();
   </script>
 </body>
