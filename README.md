@@ -15,8 +15,10 @@
 
 **Tagline** — Browser-native WebCrypto verifier for signed `diagbox` and `hwcert` hardware attestation, firmware verification, and stress-test certificates.
 
-- **Live Verifier:** `https://earnerbaymalay.github.io/hwcert-verifier/`
+- **Live Verifier:** `https://earnerbaymalay.github.io/hwcert-verifier/` ([interactive demo](https://earnerbaymalay.github.io/hwcert-verifier/?demo=1))
 - **Producer Crate:** `hwcert/crates/cert-gen` (`diagbox cert`)
+
+![HWCert Verifier verifying a signed diagbox hardware attestation certificate](docs/verifier-demo.png)
 
 ---
 
@@ -32,6 +34,9 @@
 ```bash
 # Run end-to-end verification tests against real diagbox certificate
 node scripts/test-verifier.mjs
+
+# Verify a freshly generated diagbox certificate file from the CLI
+node scripts/test-verifier.mjs --cert path/to/cert.json --pub path/to/key.pub
 ```
 
 ## License
