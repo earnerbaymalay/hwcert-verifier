@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0] - 2026-12-04
+
+### Added
+- **WebCrypto Ed25519 Verifier**: Static offline-capable browser and Node.js 20+ verifier (`index.html`, `verifier.js`) using native `crypto.subtle` Ed25519 (with `@noble/ed25519` fallback), exact `cert-gen` canonicalization (UTF-8 `BTreeMap` key order and preserved `.0` float literals), and hex/base64 key and signature support.
+- **Interactive Demo & SEO**: `?demo=1` URL parameter in `index.html` to auto-load and verify `examples/sample-hardware-cert.json`, demo screenshot (`docs/verifier-demo.png`), and OpenGraph, Twitter Card, and JSON-LD metadata.
+- **CLI Test Harness**: `scripts/test-verifier.mjs` with 7 automated end-to-end checks against real `diagbox` test vectors plus `--cert <path>` and `--pub <path>` flags for standalone CLI certificate verification.
+- **Governance**: Added `.github/CODEOWNERS` and Dependabot / GitHub Pages CI workflows.
+
+### Changed
+- **Apache-2.0 Relicensing**: Relicensed from `MIT OR Apache-2.0` to `Apache-2.0` with `NOTICE` attribution terms and updated `README.md` license badge.
+
 ## [0.2.0] - 2026-11-29
 
 ### Fixed
